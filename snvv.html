@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Bánh sinh nhật — HTML + CSS + JS</title>
+<style>
+  :root{
+    --bg:#0f1724;
+    --cake:#e68a6a;
+    --frost:#ffd9e0;
+    --plate:#f5f5f7;
+    --candle:#fff5b1;
+  }
+  html,body{height:100%; margin:0; font-family:system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+  body{
+    background: radial-gradient(1200px 600px at 20% 10%, rgba(255,255,255,0.03), transparent 10%),
+                linear-gradient(180deg, #071226 0%, var(--bg) 70%);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; padding:20px;
+  }
+
+  .stage{
+    width:100%; max-width:760px; text-align:center;
+  }
+
+  h1{margin:0 0 14px 0; font-size:28px; letter-spacing:0.4px; color:#fff;}
+  p.lead{margin:6px 0 24px 0; opacity:0.85}
+
+  .scene{
+    position:relative;
+    margin:0 auto 18px auto;
+    width:520px; max-width:92vw;
+    height:330px;
+  }
+
+  /* plate */
+  .plate{
+    position:absolute; left:50%; transform:translateX(-50%);
+    bottom:18px; width:420px; height:48px; border-radius:50%;
+    background: linear-gradient(180deg, #ffffff, #e9e9eb);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.45), inset 0 -3px 12px rgba(0,0,0,0.06);
+    z-index:1;
+  }
+
+  /* cake body */
+  .cake{
+    position:absolute; left:50%; transform:translateX(-50%);
+    bottom:66px; width:360px; height:160px; border-radius:18px;
+    background: linear-gradient(180deg, var(--cake), #c56244);
+    box-shadow: 0 30px 40px rgba(0,0,0,0.45);
+    overflow:visible;
+    z-index:2;
+  }
+
+  /* frosting top */
+  .frosting{
+    position:absolute; left:0; right:0; top:-22px; height:44px;
+    background: linear-gradient(180deg, var(--frost), #ffd1d9);
+    border-radius:22px 22px 12px 12px;
+    box-shadow: inset 0 6px 12px rgba(255,255,255,0.25);
+  }
+  /* drip decorations */
+  .drips{
+    position:absolute; left:30px; top:30px; right:30px; height:100px;
+    pointer-events:none;
+  }
+  .drip{
+    position:absolute; bottom:8px; width:22px; height:60px;
+    border-radius:14px 14px 10px 10px;
+    background:linear-gradient(180deg, #fff8f8, #ffd7df);
+    transform-origin:top center;
+    opacity:0.95;
+  }
+  .drip.d1{left:20px; height:70px; transform: rotate(-6deg);}
+  .drip.d2{left:80px; height:50px; transform: rotate(2deg);}
+  .drip.d3{left:160px; height:78px; transform: rotate(-2deg);}
+  .drip.d4{left:230px; height:52px; transform: rotate(4deg);}
+  .drip.d5{left:300px; height:66px; transform: rotate(-3deg);}
+
+  /* candles */
+  .candles{
+    position:absolute; left:50%; transform:translateX(-50%);
+    top:-56px; display:flex; gap:18px; justify-content:center; width:100%;
+  }
+  .candle{
+    width:18px; height:52px; border-radius:6px; background:linear-gradient(180deg,#fff8b8,#ffd87a);
+    box-shadow: 0 6px 10px rgba(0,0,0,0.35);
+    display:flex; align-items:flex-start; justify-content:center; position:relative;
+  }
+  .candle::after{
+    content:''; position:absolute; top:6px; width:10px; height:10px; border-radius:50%;
+    background:linear-gradient(180deg,#f7eeb5,#fff);
+    opacity:0.6;
+  }
+
+  /* flame */
+  .flame{
+    width:14px; height:18px; margin-top:-8px; border-radius:50% 50% 45% 45% / 60% 60% 40% 40%;
+    background: radial-gradient(circle at 35% 30%, #fff 0 10%, #ffd166 11%, #ff8a00 40%, transparent 70%);
+    box-shadow: 0 2px 8px rgba(255,150,20,0.6);
+    transform-origin: center bottom;
+    animation: flicker 220ms infinite alternate;
+    filter: drop-shadow(0 6px 6px rgba(255,140,30,0.15));
+  }
+  .inner-flame{
+    width:6px; height:9px; margin-top:2px; border-radius:50%;
+    background: radial-gradient(circle at 30% 30%, #fff 0 15%, #ffd9a4 20%, transparent 50%);
+    transform-origin:center bottom;
+    animation: innerf 260ms infinite alternate;
+  }
+
+  @keyframes flicker{
+    from{ transform:translateY(0) scale(1); opacity:1; }
+    to{ transform:translateY(2px) scale(0.96) rotate(-2deg); opacity:0.88; }
+  }
+  @keyframes innerf{
+    from{ transform:translateY(0) scale(1); }
+    to{ transform:translateY(1px) scale(0.95); }
+  }
+
+  /* Happy text on cake */
+  .cake-text{
+    position:absolute; left:50%; transform:translateX(-50%);
+    bottom:38px; width:100%; text-align:center; font-weight:700; font-size:20px;
+    color:#fff7f7; text-shadow:0 2px 6px rgba(0,0,0,0.45);
+    letter-spacing:1px;
+  }
+
+  /* confetti canvas fills the scene */
+  canvas.confetti{
+    position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:10;
+  }
+
+  /* button */
+  .controls{display:flex; gap:12px; justify-content:center; align-items:center; margin-top:10px;}
+  button.btn{
+    background:linear-gradient(180deg,#fff 0%, #f1f1f1 100%);
+    border:0; padding:10px 18px; border-radius:12px; font-weight:600; cursor:pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.32);
+  }
+  button.btn:active{transform:translateY(1px);}
+
+  /* small responsive adjustments */
+  @media (max-width:520px){
+    .scene{height:300px}
+    .candles{gap:12px}
+    .cake{width:320px}
+    .plate{width:360px}
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <h1>Chúc mừng sinh nhật 🎉</h1>
+    <p class="lead">Bấm "Thổi nến" để thổi nến đi nào bạn linh</p>
+
+    <div class="scene" id="scene">
+      <canvas class="confetti" id="confetti"></canvas>
+
+      <div class="plate" aria-hidden="true"></div>
+
+      <div class="cake" role="img" aria-label="Bánh sinh nhật">
+        <div class="frosting"></div>
+
+        <div class="drips">
+          <div class="drip d1"></div>
+          <div class="drip d2"></div>
+          <div class="drip d3"></div>
+          <div class="drip d4"></div>
+          <div class="drip d5"></div>
+        </div>
+
+        <div class="cake-text">Happy Birthday!</div>
+
+        <div class="candles" aria-hidden="true">
+          <div class="candle">
+            <div class="flame"><div class="inner-flame"></div></div>
+          </div>
+          <div class="candle">
+            <div class="flame"><div class="inner-flame"></div></div>
+          </div>
+          <div class="candle">
+            <div class="flame"><div class="inner-flame"></div></div>
+          </div>
+          <div class="candle">
+            <div class="flame"><div class="inner-flame"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="blowBtn">Thổi nến</button>
+      <button class="btn" id="resetBtn">Đặt lại</button>
+    </div>
+  </div>
+
+<script>
+/* Simple confetti engine — no libraries */
+(() => {
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  let W=0,H=0, particles=[], animId=null;
+
+  function resize(){
+    W = canvas.width = canvas.clientWidth;
+    H = canvas.height = canvas.clientHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function rand(min,max){ return Math.random()*(max-min)+min; }
+  function hsl(h,s,l){ return `hsl(${h} ${s}% ${l}%)`; }
+
+  class Particle {
+    constructor(x,y){
+      this.x=x; this.y=y;
+      this.size = rand(6,14);
+      this.w = this.size * (rand(0.6,1.2));
+      this.h = this.size * (rand(0.6,1.2));
+      this.angle = rand(0,Math.PI*2);
+      this.vx = rand(-3,3);
+      this.vy = rand(-6, -2);
+      this.ay = 0.16;
+      this.spin = rand(-0.2,0.2);
+      this.color = hsl(Math.floor(rand(0,360)), 70, 55);
+      this.life = 0;
+      this.ttl = rand(60,120);
+      this.shape = Math.random() > 0.5 ? 'rect' : 'circle';
+    }
+    step(){
+      this.vy += this.ay;
+      this.x += this.vx;
+      this.y += this.vy;
+      this.angle += this.spin;
+      this.vx *= 0.998;
+      this.life++;
+    }
+    draw(ctx){
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.angle);
+      ctx.globalAlpha = Math.max(0, 1 - this.life/this.ttl);
+      ctx.fillStyle = this.color;
+      if(this.shape==='rect'){
+        ctx.fillRect(-this.w/2, -this.h/2, this.w, this.h);
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(0,0,this.w/2,this.h/2,0,0,Math.PI*2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function emit(x,y,count=40){
+    for(let i=0;i<count;i++){
+      particles.push(new Particle(x + rand(-20,20), y + rand(-10,10)));
+    }
+    if(!animId) run();
+  }
+
+  function run(){
+    animId = requestAnimationFrame(run);
+    ctx.clearRect(0,0,W,H);
+    for(let i=particles.length-1;i>=0;i--){
+      const p = particles[i];
+      p.step();
+      p.draw(ctx);
+      if(p.life > p.ttl || p.y > H + 40 || p.x < -40 || p.x > W + 40){
+        particles.splice(i,1);
+      }
+    }
+    if(particles.length===0){
+      cancelAnimationFrame(animId);
+      animId = null;
+    }
+  }
+
+  // Hook buttons
+  const blowBtn = document.getElementById('blowBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const flames = document.querySelectorAll('.flame');
+
+  blowBtn.addEventListener('click', () => {
+    // disable flame animation (simulate blown out)
+    flames.forEach(f => {
+      f.style.animation = 'none';
+      const inner = f.querySelector('.inner-flame');
+      if(inner) inner.style.animation = 'none';
+      // fade out
+      f.style.transition = 'opacity 450ms ease-out, transform 450ms ease-out';
+      f.style.opacity = '0';
+      f.style.transform = 'translateY(6px) scale(0.9)';
+    });
+
+    // emit confetti from cake center
+    const scene = document.getElementById('scene');
+    const rect = scene.getBoundingClientRect();
+    const emitX = rect.width * 0.5;
+    const emitY = rect.height * 0.25;
+    // Create several bursts
+    for(let i=0;i<5;i++){
+      setTimeout(()=> emit(emitX + rand(-40,40), emitY + rand(-10,30), 30 + Math.floor(rand(0,30))), i*120);
+    }
+  });
+
+  resetBtn.addEventListener('click', () => {
+    // restore flames
+    flames.forEach(f => {
+      f.style.animation = '';
+      const inner = f.querySelector('.inner-flame');
+      if(inner) inner.style.animation = '';
+      f.style.opacity = '1';
+      f.style.transform = '';
+      f.style.transition = '';
+    });
+    // clear particles immediately
+    particles = [];
+    ctx.clearRect(0,0,W,H);
+    if(animId){ cancelAnimationFrame(animId); animId = null; }
+  });
+
+  // initial resize after fonts load
+  setTimeout(resize,100);
+})();
+</script>
+</body>
+</html>
